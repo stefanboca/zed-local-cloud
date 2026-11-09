@@ -6,7 +6,7 @@ use topcoat::router::route;
 
 use super::validate_cached_credentials;
 
-topcoat::router::segment!(rename = "system_settings");
+topcoat::router::segment!(rename: "system_settings");
 
 #[route([PATCH, POST])]
 async fn update_system_settings(cx: &Cx, Json(body): Json<Value>) -> Result<Json<Value>> {

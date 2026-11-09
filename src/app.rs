@@ -7,11 +7,12 @@ mod native_app_signin_succeeded;
 use topcoat::Result;
 use topcoat::asset::{AssetBundle, RouterBuilderAssetExt};
 use topcoat::context::Cx;
+use topcoat::cookie::CookieLayer;
 use topcoat::router::error::{RedirectError, RewriteError};
 use topcoat::router::response::IntoResponse;
 use topcoat::router::tower::TowerLayer;
 use topcoat::router::{RouterBuilder, Slot, StatusCode, href, layout, page};
-use topcoat::runtime::RouterBuilderRuntimeExt as _;
+use topcoat::runtime::RuntimeLayer;
 use topcoat::view::{StaticStr, View, error_boundary, view};
 use tower_http::LatencyUnit;
 use tower_http::trace::{DefaultMakeSpan, DefaultOnFailure, DefaultOnResponse, TraceLayer};
@@ -21,7 +22,7 @@ use crate::assets::ZED_LOGO;
 
 topcoat::router::not_found!();
 
-pub fn routes() -> RouterBuilder {
+pub fn router() -> RouterBuilder {
     topcoat::router::module_router!()
         .layer(TowerLayer::new(
             TraceLayer::new_for_http()
@@ -37,8 +38,9 @@ pub fn routes() -> RouterBuilder {
                         .latency_unit(LatencyUnit::Millis),
                 ),
         ))
+        .layer(CookieLayer::new())
+        .layer(RuntimeLayer::new())
         .assets(AssetBundle::load().expect("failed to load the Topcoat asset bundle"))
-        .runtime()
 }
 
 #[layout]
@@ -81,7 +83,6 @@ fn friendly_error_page(cx: &Cx, error: topcoat::Error) -> Result<impl View> {
         _ => "Something went wrong. Please try again.",
     };
     Ok(view! {
-        cx =>
         (status)
         <main
             class="w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-800 p-8 shadow-xl"
@@ -108,7 +109,7 @@ fn friendly_error_page(cx: &Cx, error: topcoat::Error) -> Result<impl View> {
 }
 
 #[page]
-async fn index() -> Result<impl View> {
+async fn index(cx: &Cx) -> Result<impl View> {
     Ok(view! {
         <main class="w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-800 p-8">
             <h1 class="text-2xl font-semibold">"Zed local cloud"</h1>

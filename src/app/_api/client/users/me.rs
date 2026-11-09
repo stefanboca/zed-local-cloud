@@ -1,6 +1,6 @@
 use anyhow::Context as _;
 use serde_json::{Value, json};
-use topcoat::context::{Cx, app_context};
+use topcoat::context::{Cx, context};
 use topcoat::router::content::Json;
 use topcoat::router::error::unauthorized;
 use topcoat::router::request::headers;
@@ -12,7 +12,7 @@ use crate::database::{self, Database};
 
 #[route(GET)]
 async fn authenticated_user(cx: &Cx) -> Result<Json<Value>> {
-    let database = app_context::<Database>(cx);
+    let database = context::<Database>(cx);
     let credentials = parse_authorization_header(headers(cx))?;
     let user = database
         .authenticated_user(credentials.user_id, &credentials.access_token)

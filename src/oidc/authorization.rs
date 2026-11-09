@@ -5,7 +5,7 @@ use openidconnect::{
     AccessTokenHash, AuthenticationFlow, AuthorizationCode, CsrfToken, Nonce, OAuth2TokenResponse,
     PkceCodeChallenge, PkceCodeVerifier, Scope, TokenResponse as _,
 };
-use rsa::RsaPublicKey;
+use rsa::PublicKey;
 
 use super::*;
 
@@ -15,7 +15,7 @@ pub struct OidcFlow {
     pub nonce: String,
     pub pkce_verifier: String,
     pub native_app_port: u16,
-    pub native_app_public_key: RsaPublicKey,
+    pub native_app_public_key: PublicKey,
 }
 
 impl Oidc {

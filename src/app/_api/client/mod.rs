@@ -4,7 +4,7 @@ mod system_settings;
 mod users;
 
 use anyhow::Context;
-use topcoat::context::{Cx, app_context};
+use topcoat::context::{Cx, context};
 use topcoat::router::error::unauthorized;
 use topcoat::router::request::headers;
 use topcoat::router::{HeaderMap, header};
@@ -48,7 +48,7 @@ pub(super) fn parse_authorization_header(headers: &HeaderMap) -> Result<Credenti
 }
 
 pub(super) async fn validate_cached_credentials(cx: &Cx) -> Result<Credentials> {
-    let database = app_context::<Database>(cx);
+    let database = context::<Database>(cx);
     let credentials = parse_authorization_header(headers(cx))?;
     let valid = database
         .cached_token_is_valid(credentials.user_id, &credentials.access_token)

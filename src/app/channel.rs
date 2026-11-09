@@ -1,19 +1,19 @@
 use topcoat::Result;
 use topcoat::context::Cx;
 use topcoat::router::error::not_found;
-use topcoat::router::{page, path_param};
+use topcoat::router::page;
 use topcoat::view::{PromotedStr, View, view};
 
 use crate::assets::ZED_LOGO;
 
-topcoat::router::path_param!(channel);
+topcoat::router::path_param!(channel_id);
 
-#[page("./{channel}")]
+#[page("./{channel_id}")]
 async fn channel(cx: &Cx) -> Result<impl View> {
     launch_page(cx, "", &"Open channel").await
 }
 
-#[page("./{channel}/notes")]
+#[page("./{channel_id}/notes")]
 async fn notes(cx: &Cx) -> Result<impl View> {
     launch_page(cx, "/notes", &"Open channel notes").await
 }
@@ -23,14 +23,13 @@ async fn launch_page(
     suffix: &'static str,
     message: &'static &'static str,
 ) -> Result<impl View> {
-    let slug = path_param::<Channel>(cx);
+    let slug = channel_id(cx);
 
     if !valid_channel_slug(slug) {
         return Err(not_found().into());
     }
 
     Ok(view! {
-        cx =>
         <main
             class="w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-800 p-8 text-center shadow-xl"
         >

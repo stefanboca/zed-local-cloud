@@ -1,5 +1,5 @@
 use topcoat::Result;
-use topcoat::context::{Cx, app_context};
+use topcoat::context::{Cx, context};
 use topcoat::router::content::websocket::{Message, WebSocket, WebSocketUpgrade};
 use topcoat::router::response::Response;
 use topcoat::router::route;
@@ -10,7 +10,7 @@ use crate::user_updates::{USER_UPDATED_MESSAGE, UserUpdateSubscription, UserUpda
 #[route(GET)]
 async fn users_connect(cx: &Cx, websocket: WebSocketUpgrade) -> Result<Response> {
     let credentials = validate_cached_credentials(cx).await?;
-    let subscription = app_context::<UserUpdates>(cx).subscribe(credentials.user_id);
+    let subscription = context::<UserUpdates>(cx).subscribe(credentials.user_id);
     websocket.on_upgrade(move |socket| CloudConnection::new(socket, subscription).run())
 }
 

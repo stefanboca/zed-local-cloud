@@ -12,7 +12,7 @@ use base64::Engine as _;
 use base64::prelude::BASE64_STANDARD;
 pub use config::Config;
 pub use provision::provision;
-use topcoat::cookie::{Key, RouterBuilderCookieExt as _};
+use topcoat::cookie::Key;
 
 use crate::config::InternalApiKey;
 use crate::database::Database;
@@ -35,14 +35,13 @@ pub async fn serve(config: Config) -> anyhow::Result<()> {
         .context("COOKIE_KEY must decode to at least 64 bytes")?;
     let internal_api_key = InternalApiKey(secrets.internal_api_key.trim().to_owned());
 
-    let router = app::routes()
-        .cookies()
-        .app_context(cookie_key)
-        .app_context(config)
-        .app_context(database)
-        .app_context(internal_api_key)
-        .app_context(oidc)
-        .app_context(user_updates)
+    let router = app::router()
+        .with(cookie_key)
+        .with(config)
+        .with(database)
+        .with(internal_api_key)
+        .with(oidc)
+        .with(user_updates)
         .build();
 
     let listener = tokio::net::TcpListener::bind(bind_address)

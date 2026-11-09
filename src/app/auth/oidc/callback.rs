@@ -2,9 +2,9 @@ use anyhow::Context as _;
 use base64::Engine as _;
 use base64::prelude::BASE64_URL_SAFE;
 use rand::RngExt as _;
-use rsa::{Oaep, RsaPublicKey};
+use rsa::{Oaep, PublicKey};
 use sha2::Sha256;
-use topcoat::context::{Cx, app_context};
+use topcoat::context::{Cx, context};
 use topcoat::cookie::{Cookies as _, SameSite, cookie_store, private_cookies};
 use topcoat::router::error::{bad_request, redirect};
 use topcoat::router::{query_params, route};
@@ -25,9 +25,9 @@ struct OidcCallbackQuery {
 
 #[route(GET)]
 async fn callback(cx: &Cx) -> Result<()> {
-    let config = app_context::<Config>(cx);
-    let database = app_context::<Database>(cx);
-    let oidc_client = app_context::<Oidc>(cx);
+    let config = context::<Config>(cx);
+    let database = context::<Database>(cx);
+    let oidc_client = context::<Oidc>(cx);
     let query = query_params::<OidcCallbackQuery>(cx)?;
     if let Some(error) = &query.error {
         let description = query.error_description.as_deref().unwrap_or(error);
@@ -99,7 +99,7 @@ fn random_access_token() -> String {
     BASE64_URL_SAFE.encode(bytes)
 }
 
-fn encrypt_access_token(public_key: &RsaPublicKey, token: &[u8]) -> anyhow::Result<String> {
+fn encrypt_access_token(public_key: &PublicKey, token: &[u8]) -> anyhow::Result<String> {
     let encrypted = public_key
         .encrypt(&mut rand::rng(), Oaep::<Sha256>::new(), token)
         .context("RSA-OAEP encryption failed")?;

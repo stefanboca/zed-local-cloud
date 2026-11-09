@@ -1,7 +1,7 @@
 use anyhow::Context as _;
 use base64::Engine as _;
 use base64::prelude::BASE64_URL_SAFE;
-use rsa::RsaPublicKey;
+use rsa::PublicKey;
 use rsa::pkcs1::DecodeRsaPublicKey;
 use topcoat::Result;
 use topcoat::context::Cx;
@@ -11,7 +11,7 @@ use topcoat::view::{View, view};
 
 use super::auth;
 
-topcoat::router::segment!(rename = "native_app_signin");
+topcoat::router::segment!(rename: "native_app_signin");
 
 #[query_params(error = bad_request)]
 struct NativeAppSignInQuery {
@@ -47,9 +47,9 @@ pub(crate) async fn sign_in(cx: &Cx) -> Result<impl View> {
     })
 }
 
-fn decode_public_key(encoded: &str) -> anyhow::Result<RsaPublicKey> {
+fn decode_public_key(encoded: &str) -> anyhow::Result<PublicKey> {
     let bytes = BASE64_URL_SAFE
         .decode(encoded)
         .context("key is not URL-safe base64")?;
-    RsaPublicKey::from_pkcs1_der(&bytes).context("key is not a PKCS#1 RSA public key")
+    PublicKey::from_pkcs1_der(&bytes).context("key is not a PKCS#1 RSA public key")
 }
