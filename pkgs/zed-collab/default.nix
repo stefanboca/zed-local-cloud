@@ -1,11 +1,11 @@
 {
-  cmake,
+  aws-lc,
   openssl,
   pkg-config,
   protobuf,
   rustPlatform,
-  stdenv,
   zed-editor,
+  zstd,
 }:
 rustPlatform.buildRustPackage {
   pname = "zed-collab";
@@ -21,26 +21,18 @@ rustPlatform.buildRustPackage {
   '';
 
   nativeBuildInputs = [
-    cmake
     pkg-config
     protobuf
   ];
-  buildInputs = [openssl];
-
-  dontUseCmakeConfigure = true;
+  buildInputs = [
+    aws-lc
+    openssl
+    zstd
+  ];
 
   cargoBuildFlags = ["--package=collab"];
+
   doCheck = false;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm755 \
-      target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/collab \
-      $out/bin/collab
-
-    runHook postInstall
-  '';
 
   meta =
     zed-editor.meta
