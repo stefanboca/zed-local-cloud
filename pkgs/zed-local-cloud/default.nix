@@ -1,6 +1,7 @@
 {
   lib,
   rustPlatform,
+  stdenv,
   tailwindcss_4,
   topcoat-cli,
 }: let
@@ -25,34 +26,20 @@ in
     };
 
     cargoLock.lockFile = ../../Cargo.lock;
+
     nativeBuildInputs = [tailwindcss_4 topcoat-cli];
+
     env = {
       SQLX_OFFLINE = "true";
       TAILWIND_CLI = getExe tailwindcss_4;
     };
 
-    # Let Topcoat own the Cargo build so it can bundle the exact artifact it
-    # produced without launching a second build.
-    # TODO: check if this can be simplified once topcoat-cli 0.10.0 reaches nixpkgs
-    buildPhase = ''
-      runHook preBuild
-      topcoat asset bundle --release --bin zed-local-cloud
-      runHook postBuild
+    postBuild = ''
+      CARGO_BUILD_TARGET="${stdenv.hostPlatform.rust.rustcTarget}" topcoat asset bundle --release --bin zed-local-cloud --out $out/bin/assets
     '';
 
-    checkPhase = ''
-      runHook preCheck
-      cargo test -j "$NIX_BUILD_CORES" --offline --profile release
-      runHook postCheck
-    '';
-
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 target/release/zed-local-cloud $out/bin/zed-local-cloud
-      cp -r target/release/assets $out/bin/assets
-      install -Dm644 assets/zed.svg $out/share/zed-local-cloud/zed.svg
+    postInstall = ''
       install -Dm644 secretspec.toml $out/share/zed-local-cloud/secretspec.toml
-      runHook postInstall
     '';
 
     meta = {
