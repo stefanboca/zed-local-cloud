@@ -3,11 +3,11 @@
   openssl,
   pkg-config,
   protobuf,
-  rustPlatform,
+  rustPackages_1_100,
   zed-editor,
   zstd,
 }:
-rustPlatform.buildRustPackage {
+rustPackages_1_100.rustPlatform.buildRustPackage {
   pname = "zed-collab";
   inherit (zed-editor) version;
   inherit (zed-editor) src;
